@@ -280,3 +280,112 @@ def test_rebalance_with_fractional_shares():
     assert isinstance(aapl.quantity, Decimal)
     assert aapl.quantity == Decimal("0.25")
     assert aapl.amount == Decimal("50")
+
+def test_balanced_portfolio_returns_no_recommendations():
+
+    portfolio = Portfolio(
+        stocks=[
+            Stock("META", 100, 4, 0.4),
+            Stock("AAPL", 200, 3, 0.6)
+        ]
+    )
+
+    assert portfolio.rebalance() == []
+
+def test_zero_value_portfolio_returns_no_recommendations():
+
+    portfolio = Portfolio(
+        stocks=[
+            Stock("META", 100, 0, 0.4),
+            Stock("AAPL", 200, 0, 0.6)
+        ]
+    )
+
+    assert portfolio.rebalance() == []
+
+def test_rebalance_with_zero_initial_quantity():
+
+    portfolio = Portfolio(
+        stocks=[
+            Stock("META", 100, 10, 0.4),
+            Stock("AAPL", 200, 0, 0.6)
+        ]
+    )
+
+    recommendations = portfolio.rebalance()
+
+    aapl = next(r for r in recommendations if r.symbol == "AAPL")
+
+    assert aapl.action == Action.BUY
+    assert aapl.quantity == Decimal("3")
+    assert aapl.amount == Decimal("600")
+
+def test_rebalance_reflects_updated_stock_price():
+
+    portfolio = Portfolio(
+        stocks=[
+            Stock("META", 100, 10, 0.5),
+            Stock("AAPL", 200, 5, 0.5)
+        ]
+    )
+
+    assert portfolio.rebalance() == []
+
+    portfolio.stocks[0].current_price(200)
+
+    recommendations = portfolio.rebalance()
+
+    meta = next(r for r in recommendations if r.symbol == "META")
+    aapl = next(r for r in recommendations if r.symbol == "AAPL")
+
+    assert meta.action == Action.SELL
+    assert meta.quantity == Decimal("2.5")
+    assert meta.amount == Decimal("500")
+
+    assert aapl.action == Action.BUY
+    assert aapl.quantity == Decimal("2.5")
+    assert aapl.amount == Decimal("500")
+
+def test_rebalance_does_not_modify_portfolio():
+
+    portfolio = Portfolio(
+        stocks=[
+            Stock("META", 100, 10, 0.4),
+            Stock("AAPL", 200, 5, 0.6)
+        ]
+    )
+
+    portfolio.rebalance()
+
+    assert portfolio.stocks[0].quantity == Decimal("10")
+    assert portfolio.stocks[1].quantity == Decimal("5")
+    assert portfolio.total_value() == Decimal("2000")
+
+def test_applying_recommendations_achieves_target_allocation():
+
+    portfolio = Portfolio(
+        stocks=[
+            Stock("META", 100, 10, 0.2),
+            Stock("AAPL", 200, 5, 0.3),
+            Stock("MSFT", 500, 2, 0.5)
+        ]
+    )
+
+    initial_value = portfolio.total_value()
+    recommendations = portfolio.rebalance()
+
+    for recommendation in recommendations:
+        stock = portfolio.search_stock(recommendation.symbol)
+
+        if recommendation.action == Action.BUY:
+            stock.buy_stock(recommendation.quantity)
+        else:
+            stock.sell_stock(recommendation.quantity)
+
+    assert portfolio.total_value() == initial_value
+
+    for stock in portfolio.stocks:
+        assert stock.market_value / initial_value == stock.target_allocation
+
+    assert portfolio.rebalance() == []
+
