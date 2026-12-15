@@ -9,19 +9,6 @@ Build a portfolio management module that:
 - Calculates portfolio rebalance recommendations.
 - Indicates which stocks should be bought or sold to achieve the target allocation.
 
-## Context
-
-Based on the feedback received during a previous recruitment process, the following improvements were made:
-
-- Use of `Decimal` to avoid precision issues associated with `float`.
-- Addition of validation rules for stock prices and target allocations.
-- Inclusion of the number of shares to buy or sell in each recommendation, in addition to the monetary amount.
-- Explicit support for fractional shares.
-- Validation of sell operations that exceed the number of available shares.
-- Addition of new unit tests to cover the changes and various edge cases.
-
-The original repository and its commit history were preserved to reflect the evolution of the solution.
-
 ## Requirements
 
 - Python 3.12+
@@ -82,6 +69,19 @@ if meta:
 ```
 
 The portfolio value and subsequent rebalance recommendations will automatically use the updated stock price.
+
+## Context
+
+Based on the feedback received during a previous recruitment process, the following improvements were made:
+
+- Use of `Decimal` to avoid precision issues associated with `float`.
+- Addition of validation rules for stock prices and target allocations.
+- Inclusion of the number of shares to buy or sell in each recommendation, in addition to the monetary amount.
+- Explicit support for fractional shares.
+- Validation of sell operations that exceed the number of available shares.
+- Addition of new unit tests to cover the changes and various edge cases.
+
+The original repository and its commit history were preserved to reflect the evolution of the solution.
 
 ## Assumptions
 
