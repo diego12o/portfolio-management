@@ -37,41 +37,36 @@ class Portfolio:
             (stock.market_value for stock in self.stocks),
             Decimal("0")
         )
-    
+
     def rebalance(self) -> list[Recommendation]:
         """
         Rebalance the portfolio based on the target allocations.
         Returns a list of recommendations for buying or selling stocks.
         """
-        # Calculate the total value of the portfolio
         total_portfolio_value = self.total_value()
         recommendations = []
 
-        # Calculate the current allocation and compare it with the target allocation
         for stock in self.stocks:
             current_value = stock.market_value
             target_value = total_portfolio_value * stock.target_allocation
 
             difference = target_value - current_value
 
-            # If the difference is positive, we need to buy stock
-            if difference > 0:
-                recommendations.append(
-                    Recommendation(
-                        Action.BUY,
-                        stock.symbol,
-                        abs(difference)
-                    )
+            if difference == 0:
+                continue
+
+            amount = abs(difference)
+            quantity = amount / stock.price
+
+            action = Action.BUY if difference > 0 else Action.SELL
+
+            recommendations.append(
+                Recommendation(
+                    action=action,
+                    symbol=stock.symbol,
+                    quantity=quantity,
+                    amount=amount
                 )
-            
-            # If the difference is negative, we need to sell stock
-            elif difference < 0:
-                recommendations.append(
-                    Recommendation(
-                        Action.SELL,
-                        stock.symbol,
-                        abs(difference)
-                    )
-                )
-        
+            )
+
         return recommendations

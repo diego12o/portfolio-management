@@ -17,4 +17,5 @@ class Recommendation:
     """
     action: Action
     symbol: str
+    quantity: Decimal
     amount: Decimal
