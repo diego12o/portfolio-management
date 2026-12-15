@@ -17,6 +17,16 @@ class Stock:
         self.quantity = Decimal(str(self.quantity))
         self.target_allocation = Decimal(str(self.target_allocation))
 
+        self._validate_price(self.price)
+
+    @staticmethod
+    def _validate_price(price: Decimal) -> None:
+        """
+        Validate that the stock price is finite and greater than zero.
+        """
+        if not price.is_finite() or price <= 0:
+            raise ValueError("Stock price must be finite and greater than zero")
+
     @property
     def market_value(self) -> Decimal:
         """
@@ -28,7 +38,10 @@ class Stock:
         """
         Update the current price of the stock.
         """
-        self.price = Decimal(str(current_price))
+        price = Decimal(str(current_price))
+        self._validate_price(price)
+
+        self.price = price
 
     def sell_stock(self, quantity: Decimal | float | int) -> None:
         """
