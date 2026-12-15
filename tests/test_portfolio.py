@@ -1,4 +1,5 @@
 import pytest
+from decimal import Decimal
 
 from solution.classes.portfolio import Portfolio
 from solution.classes.stock import Stock
@@ -39,7 +40,7 @@ def test_total_value_with_multiple_stocks():
         ]
     )
 
-    assert portfolio.total_value() == 3000
+    assert portfolio.total_value() == Decimal("3000")
 
 
 def test_search_stock_is_case_sensitive():
@@ -106,31 +107,6 @@ def test_rebalance_generates_only_sell_recommendation():
     assert sell_recommendations[0].symbol == "META"
 
 
-def test_rebalance_recommendation_amount():
-
-    portfolio = Portfolio(
-        stocks=[
-            Stock("META", 100, 10, 0.4),
-            Stock("AAPL", 200, 5, 0.6)
-        ]
-    )
-
-    recommendations = portfolio.rebalance()
-
-    meta = next(
-        r for r in recommendations
-        if r.symbol == "META"
-    )
-
-    aapl = next(
-        r for r in recommendations
-        if r.symbol == "AAPL"
-    )
-
-    assert meta.amount == 200
-    assert aapl.amount == 200
-
-
 def test_allocation_less_than_one_fails():
 
     with pytest.raises(ValueError):
@@ -161,6 +137,136 @@ def test_updating_stock_affects_portfolio_value():
         ]
     )
 
-    portfolio.stocks[0].price = 200
+    portfolio.stocks[0].current_price(200)
 
-    assert portfolio.total_value() == 2000
+    assert portfolio.total_value() == Decimal("2000")
+
+def test_total_value_with_decimal_prices():
+
+    portfolio = Portfolio(
+        stocks=[
+            Stock("META", 0.1, 1, 0.5),
+            Stock("AAPL", 0.2, 1, 0.5)
+        ]
+    )
+
+    total_value = portfolio.total_value()
+
+    assert isinstance(total_value, Decimal)
+    assert total_value == Decimal("0.3")
+
+def test_allocation_with_decimal_weights():
+
+    portfolio = Portfolio(
+        stocks=[
+            Stock("META", 100, 1, 0.1)
+            for _ in range(10)
+        ]
+    )
+
+    assert len(portfolio.stocks) == 10
+
+def test_rebalance_with_decimal_amounts():
+
+    portfolio = Portfolio(
+        stocks=[
+            Stock("META", 0.1, 1, 0.5),
+            Stock("AAPL", 0.2, 1, 0.5)
+        ]
+    )
+
+    recommendations = portfolio.rebalance()
+
+    meta = next(r for r in recommendations if r.symbol == "META")
+    aapl = next(r for r in recommendations if r.symbol == "AAPL")
+
+    assert isinstance(meta.amount, Decimal)
+    assert isinstance(aapl.amount, Decimal)
+
+    assert meta.action == Action.BUY
+    assert meta.amount == Decimal("0.05")
+
+    assert aapl.action == Action.SELL
+    assert aapl.amount == Decimal("0.05")
+
+def test_approximate_allocation_is_invalid():
+
+    with pytest.raises(ValueError):
+        Portfolio(
+            stocks=[
+                Stock("META", 100, 10, 0.3333333),
+                Stock("AAPL", 100, 10, 0.3333333),
+                Stock("MSFT", 100, 10, 0.3333333)
+            ]
+        )
+
+def test_rebalance_with_zero_target_allocation():
+
+    portfolio = Portfolio(
+        stocks=[
+            Stock("META", 100, 10, 0),
+            Stock("AAPL", 200, 5, 1)
+        ]
+    )
+
+    recommendations = portfolio.rebalance()
+
+    meta = next(r for r in recommendations if r.symbol == "META")
+
+    assert meta.action == Action.SELL
+    assert meta.amount == Decimal("1000")
+
+def test_rebalance_recommendation_amount_and_quantity():
+
+    portfolio = Portfolio(
+        stocks=[
+            Stock("META", 100, 10, 0.4),
+            Stock("AAPL", 200, 5, 0.6)
+        ]
+    )
+
+    recommendations = portfolio.rebalance()
+
+    meta = next(
+        r for r in recommendations
+        if r.symbol == "META"
+    )
+
+    aapl = next(
+        r for r in recommendations
+        if r.symbol == "AAPL"
+    )
+
+    assert len(recommendations) == 2
+
+    assert meta.action == Action.SELL
+    assert meta.amount == Decimal("200")
+    assert meta.quantity == Decimal("2")
+
+    assert aapl.action == Action.BUY
+    assert aapl.amount == Decimal("200")
+    assert aapl.quantity == Decimal("1")
+
+def test_rebalance_with_fractional_shares():
+
+    portfolio = Portfolio(
+        stocks=[
+            Stock("META", 100, 1, 0.25),
+            Stock("AAPL", 200, 0.5, 0.75)
+        ]
+    )
+
+    recommendations = portfolio.rebalance()
+
+    meta = next(r for r in recommendations if r.symbol == "META")
+    aapl = next(r for r in recommendations if r.symbol == "AAPL")
+
+    assert meta.action == Action.SELL
+    assert isinstance(meta.quantity, Decimal)
+    assert meta.quantity == Decimal("0.5")
+    assert meta.amount == Decimal("50")
+
+    assert aapl.action == Action.BUY
+    assert isinstance(aapl.quantity, Decimal)
+    assert aapl.quantity == Decimal("0.25")
+    assert aapl.amount == Decimal("50")
