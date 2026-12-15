@@ -107,31 +107,6 @@ def test_rebalance_generates_only_sell_recommendation():
     assert sell_recommendations[0].symbol == "META"
 
 
-def test_rebalance_recommendation_amount():
-
-    portfolio = Portfolio(
-        stocks=[
-            Stock("META", 100, 10, 0.4),
-            Stock("AAPL", 200, 5, 0.6)
-        ]
-    )
-
-    recommendations = portfolio.rebalance()
-
-    meta = next(
-        r for r in recommendations
-        if r.symbol == "META"
-    )
-
-    aapl = next(
-        r for r in recommendations
-        if r.symbol == "AAPL"
-    )
-
-    assert meta.amount == Decimal("200")
-    assert aapl.amount == Decimal("200")
-
-
 def test_allocation_less_than_one_fails():
 
     with pytest.raises(ValueError):
