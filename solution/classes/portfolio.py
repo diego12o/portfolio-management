@@ -18,7 +18,12 @@ class Portfolio:
 
         if target_sum != Decimal("1"):
             raise ValueError("Total allocation must be 1")
-    
+
+        symbols = {stock.symbol for stock in self.stocks}
+
+        if len(symbols) != len(self.stocks):
+            raise ValueError("Stock symbols must be unique")
+
     def search_stock(self, symbol: str) -> Stock | None:
         """
         Search for a stock in the portfolio by its symbol.

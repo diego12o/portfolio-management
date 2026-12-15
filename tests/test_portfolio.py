@@ -159,12 +159,22 @@ def test_allocation_with_decimal_weights():
 
     portfolio = Portfolio(
         stocks=[
-            Stock("META", 100, 1, 0.1)
-            for _ in range(10)
+            Stock(f"STOCK_{i}", 100, 1, 0.1)
+            for i in range(10)
         ]
     )
 
     assert len(portfolio.stocks) == 10
+
+def test_duplicate_stock_symbols_are_invalid():
+
+    with pytest.raises(ValueError, match="Stock symbols must be unique"):
+        Portfolio(
+            stocks=[
+                Stock("META", 100, 10, 0.4),
+                Stock("META", 100, 5, 0.6)
+            ]
+        )
 
 def test_rebalance_with_decimal_amounts():
 
