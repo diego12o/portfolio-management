@@ -199,3 +199,48 @@ def test_sell_fractional_stock():
 
     assert isinstance(stock.quantity, Decimal)
     assert stock.quantity == Decimal("0.2")
+
+@pytest.mark.parametrize(
+    "price",
+    [
+        0,
+        -100,
+        Decimal("NaN"),
+        Decimal("Infinity"),
+        Decimal("-Infinity")
+    ]
+)
+def test_stock_rejects_invalid_price(price):
+
+    with pytest.raises(ValueError):
+        Stock(
+            symbol="META",
+            price=price,
+            quantity=10,
+            target_allocation=1.0
+        )
+
+@pytest.mark.parametrize(
+    "price",
+    [
+        0,
+        -100,
+        Decimal("NaN"),
+        Decimal("Infinity"),
+        Decimal("-Infinity")
+    ]
+)
+def test_update_price_rejects_invalid_price(price):
+
+    stock = Stock("META", 100, 10, 1.0)
+
+    with pytest.raises(ValueError):
+        stock.current_price(price)
+
+    assert stock.price == Decimal("100")
+
+def test_stock_accepts_small_positive_price():
+
+    stock = Stock("META", 0.001, 10, 1.0)
+
+    assert stock.price == Decimal("0.001")
