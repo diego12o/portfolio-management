@@ -18,6 +18,7 @@ class Stock:
         self.target_allocation = Decimal(str(self.target_allocation))
 
         self._validate_price(self.price)
+        self._validate_quantity(self.quantity)
         self._validate_target_allocation(self.target_allocation)
 
     @staticmethod
@@ -27,6 +28,16 @@ class Stock:
         """
         if not price.is_finite() or price <= 0:
             raise ValueError("Stock price must be finite and greater than zero")
+
+    @staticmethod
+    def _validate_quantity(quantity: Decimal) -> None:
+        """
+        Validate that the stock quantity is finite and non-negative.
+        """
+        if not quantity.is_finite() or quantity < 0:
+            raise ValueError(
+                "Stock quantity must be finite and non-negative"
+            )
 
     @staticmethod
     def _validate_target_allocation(target_allocation: Decimal) -> None:
@@ -59,6 +70,7 @@ class Stock:
         Sell a specified quantity of the stock.
         """
         quantity = Decimal(str(quantity))
+        self._validate_quantity(quantity)
 
         if quantity > self.quantity:
             raise ValueError("Sell quantity exceeds available shares")
@@ -70,4 +82,6 @@ class Stock:
         Buy a specified quantity of the stock.
         """
         quantity = Decimal(str(quantity))
+        self._validate_quantity(quantity)
+
         self.quantity = self.quantity + quantity

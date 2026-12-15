@@ -293,3 +293,45 @@ def test_stock_accepts_valid_target_allocation(target_allocation):
     )
 
     assert stock.target_allocation == target_allocation
+
+@pytest.mark.parametrize(
+    "quantity",
+    [-1, -0.5, float("nan"), float("inf"), float("-inf")]
+)
+def test_stock_rejects_invalid_quantity(quantity):
+
+    with pytest.raises(ValueError):
+        Stock("META", 100, quantity, 1)
+
+@pytest.mark.parametrize(
+    "quantity",
+    [-1, -0.5, float("nan"), float("inf"), float("-inf")]
+)
+def test_buy_stock_rejects_invalid_quantity(quantity):
+
+    stock = Stock("META", 100, 10, 1)
+
+    with pytest.raises(ValueError):
+        stock.buy_stock(quantity)
+
+    assert stock.quantity == Decimal("10")
+
+@pytest.mark.parametrize(
+    "quantity",
+    [-1, -0.5, float("nan"), float("inf"), float("-inf")]
+)
+def test_sell_stock_rejects_invalid_quantity(quantity):
+
+    stock = Stock("META", 100, 10, 1)
+
+    with pytest.raises(ValueError):
+        stock.sell_stock(quantity)
+
+    assert stock.quantity == Decimal("10")
+
+def test_stock_accepts_zero_quantity():
+
+    stock = Stock("META", 100, 0, 1)
+
+    assert stock.quantity == Decimal("0")
+    assert stock.market_value == Decimal("0")
