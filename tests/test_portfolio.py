@@ -240,3 +240,58 @@ def test_rebalance_with_zero_target_allocation():
 
     assert meta.action == Action.SELL
     assert meta.amount == Decimal("1000")
+
+def test_rebalance_recommendation_amount_and_quantity():
+
+    portfolio = Portfolio(
+        stocks=[
+            Stock("META", 100, 10, 0.4),
+            Stock("AAPL", 200, 5, 0.6)
+        ]
+    )
+
+    recommendations = portfolio.rebalance()
+
+    meta = next(
+        r for r in recommendations
+        if r.symbol == "META"
+    )
+
+    aapl = next(
+        r for r in recommendations
+        if r.symbol == "AAPL"
+    )
+
+    assert len(recommendations) == 2
+
+    assert meta.action == Action.SELL
+    assert meta.amount == Decimal("200")
+    assert meta.quantity == Decimal("2")
+
+    assert aapl.action == Action.BUY
+    assert aapl.amount == Decimal("200")
+    assert aapl.quantity == Decimal("1")
+
+def test_rebalance_with_fractional_shares():
+
+    portfolio = Portfolio(
+        stocks=[
+            Stock("META", 100, 1, 0.25),
+            Stock("AAPL", 200, 0.5, 0.75)
+        ]
+    )
+
+    recommendations = portfolio.rebalance()
+
+    meta = next(r for r in recommendations if r.symbol == "META")
+    aapl = next(r for r in recommendations if r.symbol == "AAPL")
+
+    assert meta.action == Action.SELL
+    assert isinstance(meta.quantity, Decimal)
+    assert meta.quantity == Decimal("0.5")
+    assert meta.amount == Decimal("50")
+
+    assert aapl.action == Action.BUY
+    assert isinstance(aapl.quantity, Decimal)
+    assert aapl.quantity == Decimal("0.25")
+    assert aapl.amount == Decimal("50")
