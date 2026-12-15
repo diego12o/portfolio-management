@@ -213,3 +213,14 @@ def test_rebalance_with_decimal_amounts():
 
     assert aapl.action == Action.SELL
     assert aapl.amount == Decimal("0.05")
+
+def test_approximate_allocation_is_invalid():
+
+    with pytest.raises(ValueError):
+        Portfolio(
+            stocks=[
+                Stock("META", 100, 10, 0.3333333),
+                Stock("AAPL", 100, 10, 0.3333333),
+                Stock("MSFT", 100, 10, 0.3333333)
+            ]
+        )
