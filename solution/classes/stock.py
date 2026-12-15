@@ -60,9 +60,8 @@ class Stock:
         """
         quantity = Decimal(str(quantity))
 
-        if quantity >= self.quantity:
-            self.quantity = Decimal("0")
-            return
+        if quantity > self.quantity:
+            raise ValueError("Sell quantity exceeds available shares")
 
         self.quantity = self.quantity - quantity
 

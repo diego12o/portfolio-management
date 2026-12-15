@@ -73,19 +73,29 @@ def test_sell_stock_all_quantity():
     assert stock.quantity == Decimal("0")
 
 
-def test_sell_stock_more_than_available_quantity():
+@pytest.mark.parametrize(
+    "available_quantity, sell_quantity",
+    [
+        (10, 20),
+        (0, 1),
+        (0.5, 0.6)
+    ]
+)
+def test_sell_stock_more_than_available_quantity(
+    available_quantity, sell_quantity
+):
 
     stock = Stock(
         symbol="META",
         price=100,
-        quantity=10,
+        quantity=available_quantity,
         target_allocation=1.0
     )
 
-    stock.sell_stock(20)
+    with pytest.raises(ValueError):
+        stock.sell_stock(sell_quantity)
 
-    assert isinstance(stock.quantity, Decimal)
-    assert stock.quantity == Decimal("0")
+    assert stock.quantity == Decimal(str(available_quantity))
 
 
 def test_market_value_after_buy():
