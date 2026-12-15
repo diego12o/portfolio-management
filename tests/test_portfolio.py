@@ -224,3 +224,19 @@ def test_approximate_allocation_is_invalid():
                 Stock("MSFT", 100, 10, 0.3333333)
             ]
         )
+
+def test_rebalance_with_zero_target_allocation():
+
+    portfolio = Portfolio(
+        stocks=[
+            Stock("META", 100, 10, 0),
+            Stock("AAPL", 200, 5, 1)
+        ]
+    )
+
+    recommendations = portfolio.rebalance()
+
+    meta = next(r for r in recommendations if r.symbol == "META")
+
+    assert meta.action == Action.SELL
+    assert meta.amount == Decimal("1000")

@@ -244,3 +244,42 @@ def test_stock_accepts_small_positive_price():
     stock = Stock("META", 0.001, 10, 1.0)
 
     assert stock.price == Decimal("0.001")
+
+@pytest.mark.parametrize(
+    "target_allocation",
+    [
+        -0.1,
+        1.1,
+        Decimal("NaN"),
+        Decimal("Infinity"),
+        Decimal("-Infinity")
+    ]
+)
+def test_stock_rejects_invalid_target_allocation(target_allocation):
+
+    with pytest.raises(ValueError):
+        Stock(
+            symbol="META",
+            price=100,
+            quantity=10,
+            target_allocation=target_allocation
+        )
+
+@pytest.mark.parametrize(
+    "target_allocation",
+    [
+        Decimal("0"),
+        Decimal("0.5"),
+        Decimal("1")
+    ]
+)
+def test_stock_accepts_valid_target_allocation(target_allocation):
+
+    stock = Stock(
+        symbol="META",
+        price=100,
+        quantity=10,
+        target_allocation=target_allocation
+    )
+
+    assert stock.target_allocation == target_allocation
