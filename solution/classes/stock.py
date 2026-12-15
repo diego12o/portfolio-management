@@ -18,6 +18,7 @@ class Stock:
         self.target_allocation = Decimal(str(self.target_allocation))
 
         self._validate_price(self.price)
+        self._validate_target_allocation(self.target_allocation)
 
     @staticmethod
     def _validate_price(price: Decimal) -> None:
@@ -26,6 +27,16 @@ class Stock:
         """
         if not price.is_finite() or price <= 0:
             raise ValueError("Stock price must be finite and greater than zero")
+
+    @staticmethod
+    def _validate_target_allocation(target_allocation: Decimal) -> None:
+        """
+        Validate that the target allocation is finite and between 0 and 1.
+        """
+        if not target_allocation.is_finite() or not 0 <= target_allocation <= 1:
+            raise ValueError(
+                "Target allocation must be finite and between 0 and 1"
+            )
 
     @property
     def market_value(self) -> Decimal:
