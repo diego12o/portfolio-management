@@ -1,6 +1,7 @@
 from solution.classes.stock import Stock
 from solution.classes.recommendation import Recommendation, Action
 from dataclasses import dataclass
+from decimal import Decimal
 
 @dataclass
 class Portfolio:
@@ -11,11 +12,11 @@ class Portfolio:
 
     def __post_init__(self):
         target_sum = sum(
-            stock.target_allocation
-            for stock in self.stocks
+            (stock.target_allocation for stock in self.stocks),
+            Decimal("0")
         )
 
-        if target_sum != 1:
+        if target_sum != Decimal("1"):
             raise ValueError("Total allocation must be 1")
     
     def search_stock(self, symbol: str) -> Stock | None:
@@ -28,13 +29,13 @@ class Portfolio:
                 return stock
         return None
 
-    def total_value(self) -> float:
+    def total_value(self) -> Decimal:
         """
         Calculate the total value of the portfolio.
         """
         return sum(
-            stock.market_value
-            for stock in self.stocks
+            (stock.market_value for stock in self.stocks),
+            Decimal("0")
         )
     
     def rebalance(self) -> list[Recommendation]:
@@ -48,7 +49,7 @@ class Portfolio:
 
         # Calculate the current allocation and compare it with the target allocation
         for stock in self.stocks:
-            current_value = stock.market_value if stock else 0
+            current_value = stock.market_value
             target_value = total_portfolio_value * stock.target_allocation
 
             difference = target_value - current_value

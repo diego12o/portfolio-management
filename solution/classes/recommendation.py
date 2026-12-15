@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from decimal import Decimal
 from enum import Enum
 
 
@@ -16,4 +17,4 @@ class Recommendation:
     """
     action: Action
     symbol: str
-    amount: float
+    amount: Decimal
